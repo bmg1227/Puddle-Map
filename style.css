@@ -1,0 +1,729 @@
+/* --- 1. 기본 설정 및 스크롤 복원 --- */
+
+/* **참고: HTML <head>에 다음 폰트 링크를 추가해야 합니다.** <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+*/
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Open Sans', sans-serif; 
+    position: relative; 
+    overflow-x: hidden; 
+    background-color: #f8f8f8; /* 배경을 밝은 회색으로 유지 */
+    color: #333;
+}
+
+/* --- 2. 메인 콘텐츠 프레임 (중앙 사각형 영역) --- */
+
+.content-container {
+    position: relative;
+    
+    /* **[핵심 개선]** 중앙 프레임 설정 */
+    /* **[수정]** 화면 왼쪽 끝부터 오른쪽 메뉴 패널 직전까지 확장 */
+    width: 75%; /* (100% - 25% 메뉴 패널 너비) */
+    min-height: 90vh; /* 최소 높이를 넉넉하게 설정 */
+    
+    /* 위로 올리기 위해 margin-top을 3vh에서 0vh로 변경 (기존 유지) */
+    margin: 0vh 0 3vh 0; /* 상하 마진 조정 */
+    left: 0; /* 왼쪽 끝에 붙임 */
+    
+    padding: 0; 
+    
+    /* 지도를 크롭하여 보여줄 영역 */
+    overflow: hidden; 
+    
+    background-color: #ffffff; /* 프레임 배경을 흰색으로 */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* 부드러운 깊이감 */
+    border-radius: 8px; /* 모서리 둥글게 */
+}
+
+.bg-image {
+    width: 100%; 
+    display: block;
+    min-height: 250vh; 
+    height: auto;
+    /* **[수정]** 지도를 위로 -10% 올림 */
+    transform: translateY(-10%); 
+}
+
+
+/* --- 3. 고정 요소 (Fixed Elements) - 다크 모드 적용 --- */
+
+.fixed-menu-panel {
+    position: fixed; 
+    top: 0;
+    right: 0; 
+    width: 25%; 
+    height: 100vh;
+    /* **[수정]** 패딩 top 값을 늘려 제목을 아래로 내림 */
+    padding: 100px 20px 40px 20px; /* 상단 패딩 40px -> 100px로 증가 */
+    box-sizing: border-box;
+    background-color: #1a1a1a; /* **다크 모드 배경** */
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3); 
+    z-index: 100;
+    
+    /* **[핵심 수정]** Flexbox를 사용하여 미니맵을 중앙에 배치 */
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* 수평 중앙 정렬 */
+    justify-content: space-between; /* 요소들을 위, 가운데, 아래로 분산 배치 */
+}
+
+.page-title {
+    font-family: 'Black Han Sans', sans-serif; 
+    font-size: 2.2vw; 
+    color: #ffffff; /* 흰색 폰트 */
+    text-align: center;
+    /* **[수정]** Flexbox를 사용해 중앙 정렬하므로 margin-bottom을 50px에서 20px로 줄여 미니맵에 공간 할애 */
+    margin-bottom: 20px; 
+    letter-spacing: 0.05em; 
+}
+
+/* **[재도입/수정]** 페이지 설명 스타일: 미니맵 아래에 위치하고 흰색 유지 및 간격 증가 */
+.page-description {
+    color: #ffffff; /* **흰색 폰트 유지** */
+    font-size: 0.9em;
+    text-align: center;
+    /* **[수정]** 미니맵 아래로 내리기 위해 margin-top을 150px에서 auto로 변경 (Flexbox가 아래로 밀어줌) */
+    margin-top: 30px; 
+    margin-bottom: 0px; 
+    line-height: 1.4;
+    padding: 0 10px;
+    
+    /* **[추가]** Flexbox에서 아래에 붙도록 설정 */
+    align-self: stretch;
+}
+.page-description2 {
+    color: #ffffff; /* **흰색 폰트 유지** */
+    font-size: 0.9em;
+    text-align: center;
+    /* **[수정]** 미니맵 아래로 내리기 위해 margin-top을 150px에서 auto로 변경 (Flexbox가 아래로 밀어줌) */
+    margin-top: 0px; 
+    margin-bottom: 0px; 
+    line-height: 1.4;
+    padding: 0 10px;
+    
+    /* **[추가]** Flexbox에서 아래에 붙도록 설정 */
+    align-self: stretch;
+}
+.page-description3 {
+    color: #ffffff; /* **흰색 폰트 유지** */
+    font-size: 0.9em;
+    text-align: center;
+    /* **[핵심]** Flexbox를 이용해 이 요소가 나머지 요소들을 밀어내고 하단에 붙게 만듭니다. */
+    margin-top: auto; 
+    margin-bottom: 20px; /* 패널 하단과의 여백 */
+    line-height: 1.4;
+    padding: 0 10px;
+    align-self: stretch;
+}
+
+.mini-map {
+    width: 80%; /* **[수정]** 90%에서 80%로 줄여 크기 작게 만듦 */
+    max-width: 180px; /* **[수정]** 220px에서 180px로 줄여 크기 작게 만듦 */
+    /* **[수정]** Flexbox 중앙 정렬 사용을 위해 margin: 0 auto; 대신 margin: auto;를 사용하거나 flexbox에 의존 */
+    margin: auto 0; /* 상하 마진은 자동으로 설정하여 수직 중앙 배치 보조 */
+    border: 1px solid #444; 
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); 
+    border-radius: 4px; 
+    z-index: 20; 
+    overflow: hidden;
+    position: relative;
+    
+    /* **[추가]** Flexbox 중앙 배치를 위해 필요 */
+    flex-shrink: 0;
+}
+.mini-map img {
+    width: 100%; 
+    height: auto; 
+    display: block; 
+}
+#scroll-indicator {
+    position: absolute; 
+    top: 0; 
+    left: 0;
+    width: 100%; 
+    height: 0; 
+    background-color: rgba(0, 150, 255, 0.9); 
+    border: none; 
+    box-sizing: border-box; 
+    transition: top 0.1s ease-out; 
+}
+
+
+/* --- 4. 이미지 트리거 버튼 (웅덩이 디자인 + 물결 애니메이션) --- */
+
+.image-trigger-button {
+    position: absolute; 
+    width: 60px; 
+    height: 40px; 
+    background-color: rgba(0, 100, 255, 0.85); 
+    border-radius: 50%; 
+    cursor: pointer; 
+    z-index: 10; 
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); 
+    border: none; 
+    
+    /* 오른쪽 10px, 아래 10px 이동 (기존 유지) */
+    transform: translate(10px, 10px); 
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; 
+}
+
+.image-trigger-button:hover {
+    /* 기존 translate(10px, 10px) 유지하고 scale만 추가 (기존 유지) */
+    transform: translate(10px, 10px) scale(1.1); 
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6); 
+}
+
+/* 클릭 시 물결 효과를 위한 가상 요소 (기존 유지) */
+.image-trigger-button.active::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.4); 
+    animation: ripple 0.8s ease-out; 
+    z-index: 11;
+}
+
+@keyframes ripple {
+    0% {
+        width: 100%;
+        height: 100%;
+        opacity: 1;
+    }
+    100% {
+        width: 200%;
+        height: 200%;
+        opacity: 0;
+    }
+}
+
+/* 트리거 위치 (bg-image를 기준으로 % 단위) - (기존 유지) */
+#trigger-1 { top: 6%; left: 71%; }
+#trigger-2 { top: 22%; left: 40%; }
+#trigger-3 { top: 14%; left: 92%; }
+#trigger-4 { top: 25%; left: 85%; }
+#trigger-5 { top: 26%; left: 75%; }
+#trigger-6 { top: 23.5%; left: 50%; }
+#trigger-7 { top: 19%; left: 17%; }
+#trigger-8 { top: 25%; left: 20%; }
+#trigger-9 { top: 29.5%; left: 35%; }
+#trigger-10 { top: 33.5%; left: 18%; }
+#trigger-11 { top: 39%; left: 24.7%; }
+#trigger-12 { top: 37%; left: 66.5%; }
+#trigger-13 { top: 55%; left: 33%; }
+#trigger-14 { top: 59%; left: 60.5%; }
+#trigger-15 { top: 61%; left: 23%; }
+#trigger-16 { top: 73%; left: 29%; }
+
+
+/* --- 5. 이미지 패널 (우측에서 슬라이드 및 디자인) --- */
+
+#image-panel {
+    position: fixed;
+    top: 0; 
+    right: 0; 
+    width: 30%; 
+    max-width: 400px; 
+    height: 100vh; 
+    background-color: #ffffff; 
+    box-shadow: -10px 0 30px rgba(0,0,0,0.5); 
+    z-index: 1001; 
+    padding: 30px; 
+    box-sizing: border-box;
+    overflow-y: auto; 
+    transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* 스프링 같은 슬라이드 효과 */
+}
+#image-panel.hidden {
+    transform: translateX(100%); 
+}
+
+#panel-content {
+    padding-top: 30px; 
+}
+#image-panel img {
+    width: 100%; 
+    height: auto;
+    max-width: 100%; 
+    display: block;
+    margin-bottom: 15px; 
+    border-radius: 8px; 
+}
+
+/* 닫기 버튼 스타일 */
+#close-panel {
+    position: sticky; 
+    top: 0;
+    right: 0;
+    background: #3498db; /* 파란색 */
+    color: white;
+    border: none;
+    font-size: 1.2em;
+    cursor: pointer;
+    z-index: 1002;
+    padding: 5px 10px;
+    border-radius: 4px;
+    float: right;
+    margin-bottom: 20px; 
+}
+
+/* --- 6. 미니맵 마커 스타일 (스크립트에서 위치 제어) --- */
+.mini-map-marker {
+    position: absolute;
+    width: 6px; 
+    height: 6px;
+    border-radius: 50%;
+    background-color: #666666; 
+    z-index: 30;
+    transform: translate(-50%, -50%); 
+    transition: all 0.2s ease-in-out;
+}
+
+.mini-map-marker.active {
+    width: 10px; 
+    height: 10px;
+    background-color: #ff8c00; 
+    box-shadow: 0 0 5px #ff8c00;
+}
+
+/* --- 7. 물 웅덩이 건조 타이머 스타일 및 애니메이션 (파란 원 투명화 로직) */
+
+/* 타이머 컨테이너: 원형 타이머를 담을 공간 */
+#dry-timer-container {
+    width: 60px; /* 원의 크기 */
+    height: 60px;
+    margin: 10px auto 30px auto; /* 중앙 정렬 및 여백 */
+    position: relative;
+    border-radius: 50%;
+    /* 배경: 물이 완전히 마른 상태를 나타내는 연한 회색 */
+    background-color: #f0f0f0; 
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+/* 물 웅덩이/타이머 원형 프로그레스 바 */
+#dry-timer-circle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: #3498db; /* 초기 파란색 */
+    opacity: 1; /* 초기 투명도 */
+    transition: none; /* 애니메이션 충돌 방지 */
+}
+
+/* 애니메이션: 5초 동안 물이 점차 투명해짐 */
+@keyframes fade-out {
+    from {
+        opacity: 1; /* 시작: 완전히 불투명 */
+    }
+    to {
+        opacity: 0; /* 종료: 완전히 투명 (하얘짐) */
+    }
+}
+
+/* 타이머가 활성화될 때 애니메이션 적용 클래스 */
+#dry-timer-container.running #dry-timer-circle {
+    animation: fade-out 5s linear forwards; 
+}
+
+
+/* --- 8. [Boy] 비행 애니메이션 (기존 #flying-duck) - 왼쪽에서 오른쪽으로 이동하는 Boy */
+
+#flying-boy {
+    /* 오리 요소가 배경 이미지에 상대적으로 위치하도록 설정 */
+    position: absolute;
+    /* content-container의 왼쪽 바깥에서 시작하도록 설정 */
+    left: -150px; 
+    /* 지도의 적절한 중간 높이에 위치하도록 설정 (약 30% 지점) */
+    top: 30%; 
+    width: 120px; 
+    height: 120px; 
+    z-index: 50; 
+
+    /* 두 오리 이미지를 교차하여 날갯짓 애니메이션 구현 */
+    background-image: url('https://i.imgur.com/69CwWwA.png'); /* 첫 번째 오리 이미지 */
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    /* 날갯짓(이미지 교체) 애니메이션 적용 */
+    animation: 
+        boy-fly 20s linear infinite, /* 1. 왼쪽 -> 오른쪽 이동 애니메이션 */
+        duck-flap 0.3s steps(1) infinite; /* 2. 날갯짓 애니메이션 */
+}
+
+/* 1. Boy의 왼쪽에서 오른쪽으로 이동하는 애니메이션 정의 */
+@keyframes boy-fly { 
+    /* left: -150px에서 시작하여 content-container의 오른쪽 100%를 지나가도록 설정 */
+    0% { transform: translateX(0) scaleX(1); } /* 시작 지점 (HTML의 left: -150px 기준) */
+    100% { transform: translateX(120vw) scaleX(1); } /* content-container를 넘어 화면 오른쪽 끝까지 이동 (넉넉하게 120vw) */
+}
+
+/* 2. 날갯짓(이미지 교체) 애니메이션 정의 */
+@keyframes duck-flap {
+    0% { background-image: url('https://i.imgur.com/69CwWwA.png'); } /* 첫 번째 이미지 (날개 올림) */
+    50% { background-image: url('https://i.imgur.com/07ILIpa.png'); } /* 두 번째 이미지 (날개 내림) */
+    100% { background-image: url('https://i.imgur.com/69CwWwA.png'); }
+}
+
+
+/* --- 9. [Girl] 비행 애니메이션 (기존 #flying-duck-reverse) - 오른쪽에서 왼쪽으로 이동하는 Girl --- */
+
+#flying-girl {
+    /* 오리 요소가 배경 이미지에 상대적으로 위치하도록 설정 */
+    position: absolute;
+    /* content-container의 오른쪽 바깥에서 시작하도록 설정 */
+    right: -150px; 
+    /* 지도의 적절한 높이에 위치하도록 설정 (기존 오리와 겹치지 않게 70% 지점) */
+    top: 70%; 
+    width: 130px; /* 오리 크기 설정 */
+    height: 130px; /* 오리 크기 설정 */
+    z-index: 50; /* 다른 요소보다 위에 오도록 설정 */
+
+    /* 첫 번째 오리 이미지 */
+    background-image: url('https://i.imgur.com/bkAcuCR.png'); 
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    /* 날갯짓(이미지 교체) 및 이동 애니메이션 적용 */
+    animation: 
+        girl-fly-reverse 25s linear infinite, /* 1. 오른쪽 -> 왼쪽 이동 애니메이션 (25초 동안) */
+        duck-flap-reverse 0.3s steps(1) infinite; /* 2. 3콤마 날갯짓 애니메이션 (0.3초마다 교체) */
+}
+
+/* 1. Girl의 오른쪽에서 왼쪽으로 이동하는 애니메이션 정의 */
+@keyframes girl-fly-reverse { 
+    /* right: -150px에서 시작하여 content-container의 왼쪽 100%를 지나가도록 설정 */
+    0% { transform: translateX(0); } /* 시작 지점 (CSS의 right: -150px 기준) */
+    100% { transform: translateX(-120vw); } /* content-container를 넘어 화면 왼쪽 끝까지 이동 */
+}
+
+/* 2. 날갯짓(3콤마 이미지 교체) 애니메이션 정의 */
+@keyframes duck-flap-reverse {
+    0% { background-image: url('https://i.imgur.com/bkAcuCR.png'); } 
+    33% { background-image: url('https://i.imgur.com/iX2VmHY.png'); } 
+    66% { background-image: url('https://i.imgur.com/ePXDiP4.png'); }
+    100% { background-image: url('https://i.imgur.com/bkAcuCR.png'); }
+}
+
+
+/* --- 10. [Duck] 비행 애니메이션 (Duck 4마리, 빠르게) --- */
+
+/* 1. 기본 Duck 스타일 (빠른 속도: 10초) */
+#flying-duck-1,
+#flying-duck-2,
+#flying-duck-3,
+#flying-duck-4 {
+    /* 1. 요소 위치 및 z-index */
+    position: absolute;
+    right: -250px; /* 오른쪽 바깥에서 시작 */
+    z-index: 50; 
+    
+    /* 2. 크기 (시인성 확보) */
+    width: 250px; 
+    height: 250px; 
+
+    /* 3. 이미지 설정 */
+    background-image: url('https://i.imgur.com/qxa7Bh1.png'); 
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    /* 4. 애니메이션 적용: 이동은 10초로 빠르게, 날갯짓은 0.3초 */
+    animation: 
+        duck-fly-move-fast 11s linear infinite, /* 새로운 이동 애니메이션 적용 (10초!) */
+        duck-flap-new 0.3s steps(1) infinite; /* 날갯짓은 동일 */
+}
+
+/* 2. 각 Duck의 고유 위치 지정 및 속도/딜레이 조정 */
+#flying-duck-1 { top: 45%; } /* 중앙보다 약간 위 (원래 위치) */
+
+#flying-duck-2 { top: 40%; 
+                 /* 시작 시점을 늦춰서 뒤따라오도록 딜레이 추가 */
+                 animation-delay: 1s, 0s; } 
+                 
+#flying-duck-3 { top: 50%;
+                 /* 크기를 줄이고 더 빠르게 (9초) */
+                 width: 180px; height: 180px;
+                 animation: duck-fly-move-fast 10s linear infinite, duck-flap-new 0.3s steps(1) infinite;
+                 animation-delay: 2s, 0s; }
+                 
+#flying-duck-4 { top: 55%; 
+                 /* 크기를 줄이고 가장 느리게 (12초) */
+                 width: 150px; height: 150px;
+                 animation: duck-fly-move-fast 12s linear infinite, duck-flap-new 0.3s steps(1) infinite; 
+                 animation-delay: 3s, 0s; }
+
+
+/* 3. Duck의 이동 애니메이션 (오른쪽 -> 왼쪽, 빠름) */
+@keyframes duck-fly-move-fast { /* 애니메이션 이름 변경: duck-fly-move -> duck-fly-move-fast */
+    0% { transform: translateX(0); } /* right: -250px 기준 시작 */
+    100% { transform: translateX(-130vw); } /* 화면 왼쪽 밖으로 이동 */
+}
+
+/* 4. Duck의 날갯짓 애니메이션 (이전과 동일) */
+@keyframes duck-flap-new {
+    0% { background-image: url('https://i.imgur.com/qxa7Bh1.png'); } 
+    50% { background-image: url('https://i.imgur.com/eCpmMIq.png'); } 
+    100% { background-image: url('https://i.imgur.com/qxa7Bh1.png'); }
+}
+
+
+/* --- 11. [Grandfather] 비행 애니메이션 (기존 #flying-duck-quad) --- */
+
+#flying-grandfather { 
+    /* 1. 요소 위치 및 z-index: 왼쪽에서 오른쪽으로 날아가도록 설정 */
+    position: absolute;
+    left: -100px; /* 왼쪽 바깥에서 시작 */
+    top: 65%; /* 지도의 아래쪽 위치 */
+    width: 180px; 
+    height: 180px; 
+    z-index: 50; 
+    
+    /* 2. 이미지 설정 (요청하신 첫 번째 이미지) */
+    background-image: url('https://i.imgur.com/lwDd00t.png'); 
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    /* 3. 애니메이션 적용: 왼쪽->오른쪽 이동, 0.4초 날갯짓 */
+    animation: 
+        grandfather-fly-move 25s linear infinite, /* 더 빠른 속도 */
+        duck-flap-quad 0.4s steps(1) infinite; 
+}
+
+/* 1. Grandfather의 이동 애니메이션 (왼쪽 -> 오른쪽) */
+@keyframes grandfather-fly-move { 
+    0% { transform: translateX(0) scaleX(1); } /* 시작 지점 (left: -100px 기준) */
+    100% { transform: translateX(120vw) scaleX(1); } /* 화면 오른쪽 밖으로 이동 */
+}
+
+/* 2. Grandfather의 날갯짓(2콤마 이미지 교체) 애니메이션 정의 (요청하신 이미지) */
+@keyframes duck-flap-quad {
+    0% { background-image: url('https://i.imgur.com/lwDd00t.png'); } 
+    50% { background-image: url('https://i.imgur.com/Z3ProC1.png'); } 
+    100% { background-image: url('https://i.imgur.com/lwDd00t.png'); }
+}
+
+
+/* --- 12. 마우스 클릭 애니메이션 (3콤마 이미지) - ✅ 추가된 부분 */
+
+.click-effect {
+    /* 클릭 위치에 절대 위치로 표시 */
+    position: absolute;
+    width: 120px; /* 애니메이션 요소 크기 */
+    height: 120px;
+    z-index: 2000; /* 최상단에 위치 */
+    pointer-events: none; /* 클릭을 방해하지 않도록 설정 */
+    
+    /* 요소의 중앙을 클릭 위치에 맞추기 위해 translate(-50%, -50%) 적용 */
+    transform: translate(-50%, -50%); 
+}
+
+.click-flap {
+    width: 100%;
+    height: 100%;
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    /* 1. 3프레임 이미지를 0.4초 동안 한 번 실행 (steps(1)로 뚝뚝 끊어지게) */
+    animation: 
+        click-flap-animation 0.4s steps(1) 1 forwards,
+        /* 2. 애니메이션 종료 후 요소를 숨기거나 제거하기 위한 투명화 애니메이션 */
+        fade-out-click 0.5s 0.4s linear forwards;
+}
+
+/* 1. 날갯짓(3콤마 이미지 교체) 애니메이션 정의 */
+@keyframes click-flap-animation {
+    0% { background-image: url('https://i.imgur.com/7dJbyso.png'); } /* 1번째 이미지 */
+    33% { background-image: url('https://i.imgur.com/dkaQxgc.png'); } /* 2번째 이미지 */
+    66% { background-image: url('https://i.imgur.com/Vgy1Okk.png'); } /* 3번째 이미지 */
+    100% { background-image: url('https://i.imgur.com/7dJbyso.png'); } 
+}
+
+/* 2. 애니메이션 종료 후 요소를 완전히 투명하게 만드는 애니메이션 */
+@keyframes fade-out-click {
+    from { opacity: 1; } 
+    to { opacity: 0; }
+}
+
+/* --- 13. [Frog] 고정 배경 요소 - ✅ 수정된 부분 */
+
+#elementary-school { 
+    /* 1. 요소 위치 및 z-index: 고정된 위치로 설정 */
+    position: absolute;
+    /* ✅ 고정 위치 지정 (지도 중앙 아래쪽) */
+    top: 56%; 
+    left: 37%; 
+    
+    width: 550px; 
+    height: 550px; 
+    z-index: 5; 
+    
+    /* 2. 이미지 설정: 요청하신 이미지 URL 사용 */
+    background-image: url('https://i.imgur.com/DEKgCJD.png'); 
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    /* 3. 애니메이션 제거 */
+    /* animation 속성을 삭제했습니다. */ 
+    
+    /* 중앙 정렬을 위해 살짝 이동 */
+    transform: translate(-50%, -50%) rotate(-15deg);
+}
+
+/* @keyframes frog-fly-move 애니메이션 정의는 삭제되었습니다. */
+
+#school-title-overlay {
+    position: absolute;
+    width: auto; 
+    text-align: center;
+    
+    /* 위치 조정: 오른쪽 상단 근처 */
+    top: 50%; 
+    left: 30%;
+    transform: translateX(-50%); 
+    
+    /* 폰트 스타일 */
+    font-family: 'Open Sans', sans-serif;
+    font-size: 1.2vw; 
+    font-weight: 600; 
+    
+    /* 글자색: 흰색 유지 */
+    color: #ffffff; 
+    
+    /* ✅ 그림자 완전히 제거 */
+    /* text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); <- 이 줄을 제거했습니다. */
+    
+    /* ✅ 테두리 완전히 제거 */
+    /* border: 3px solid rgba(150, 150, 150, 0.6); <- 이 줄을 제거했습니다. */
+    padding: 5px 10px; 
+    border-radius: 8px; 
+    /* 배경색: 투명도가 있는 연한 회색 유지 */
+    background-color: rgba(150, 150, 150, 0.6); 
+
+    z-index: 49; 
+    pointer-events: none; 
+}
+#road-name {
+    position: absolute;
+    width: auto; 
+    text-align: center;
+    
+    /* 위치 조정: 오른쪽 상단 근처 */
+    top: 38%; 
+    left: 40%;
+    transform: translateX(-50%) ; 
+    
+    /* 폰트 스타일 */
+    font-family: 'Open Sans', sans-serif;
+    font-size: 1.2vw; 
+    font-weight: 600; 
+    
+    /* 글자색: 흰색 유지 */
+    color: #ffffff; 
+    
+    /* ✅ 그림자 완전히 제거 */
+    /* text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); <- 이 줄을 제거했습니다. */
+    
+    /* ✅ 테두리 완전히 제거 */
+    /* border: 3px solid rgba(150, 150, 150, 0.6); <- 이 줄을 제거했습니다. */
+    padding: 5px 10px; 
+    border-radius: 8px; 
+    /* 배경색: 투명도가 있는 연한 회색 유지 */
+    background-color: rgba(150, 150, 150, 0.6); 
+
+    z-index: 49; 
+    pointer-events: none; 
+}
+#road-name-2 {
+    position: absolute;
+    width: auto; 
+    text-align: center;
+    
+    /* 위치 조정: 오른쪽 상단 근처 */
+    top: 10.2%; 
+    left: 70%;
+    transform: translateX(-50%); 
+    
+    /* 폰트 스타일 */
+    font-family: 'Open Sans', sans-serif;
+    font-size: 1.2vw; 
+    font-weight: 600; 
+    
+    /* 글자색: 흰색 유지 */
+    color: #ffffff; 
+    padding: 5px 10px; 
+    border-radius: 8px; 
+    /* 배경색: 투명도가 있는 연한 회색 유지 */
+    background-color: rgba(150, 150, 150, 0.6); 
+
+    z-index: 49; 
+    pointer-events: none; 
+}
+#road-name-3 {
+    position: absolute;
+    width: auto; 
+    text-align: center;
+    
+    /* 위치 조정: 오른쪽 상단 근처 */
+    top: 60%; 
+    left: 13.5%;
+    transform: translateX(-50%); 
+    
+    /* 폰트 스타일 */
+    font-family: 'Open Sans', sans-serif;
+    font-size: 1.2vw; 
+    font-weight: 600; 
+    
+    /* 글자색: 흰색 유지 */
+    color: #ffffff; 
+    
+    /* ✅ 그림자 완전히 제거 */
+    /* text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); <- 이 줄을 제거했습니다. */
+    
+    /* ✅ 테두리 완전히 제거 */
+    /* border: 3px solid rgba(150, 150, 150, 0.6); <- 이 줄을 제거했습니다. */
+    padding: 5px 10px; 
+    border-radius: 8px; 
+    /* 배경색: 투명도가 있는 연한 회색 유지 */
+    background-color: rgba(150, 150, 150, 0.6); 
+
+    z-index: 49; 
+    pointer-events: none; 
+}
+#road-name-4 {
+    position: absolute;
+    width: auto; 
+    text-align: center;
+    
+    /* 위치 조정: 오른쪽 상단 근처 */
+    top: 28%; 
+    left: 28%;
+    transform: translateX(-50%); 
+    
+    /* 폰트 스타일 */
+    font-family: 'Open Sans', sans-serif;
+    font-size: 1.2vw; 
+    font-weight: 600; 
+    
+    /* 글자색: 흰색 유지 */
+    color: #ffffff; 
+    
+    /* ✅ 그림자 완전히 제거 */
+    /* text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); <- 이 줄을 제거했습니다. */
+    
+    /* ✅ 테두리 완전히 제거 */
+    /* border: 3px solid rgba(150, 150, 150, 0.6); <- 이 줄을 제거했습니다. */
+    padding: 5px 10px; 
+    border-radius: 8px; 
+    /* 배경색: 투명도가 있는 연한 회색 유지 */
+    background-color: rgba(150, 150, 150, 0.6); 
+
+    z-index: 49; 
+    pointer-events: none; 
+}
